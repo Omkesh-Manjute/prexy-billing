@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  function uid(){return request.auth.uid;}
+  match /books/{id} {
+   function member(){return signed() && uid() in resource.data.members;}
+   function owner(){return signed() && resource.data.owner==uid();}
+   function next(){return request.resource.data;}
+   function valid(){return next().keys().hasOnly(['owner','members','editors','label','office','sales','rev','history'])
+      && next().office is string && next().sales is string && next().label is string && next().label.size()<=65
+      && next().rev is int && next().history is list && next().history.size()<=30
+      && next().members is list && next().editors is list && next().owner in next().members;}
+   allow read: if member();
+   allow create: if signed() && valid() && next().owner==uid() && next().members==[uid()] && next().editors==[] && next().rev==1;
+   allow update: if member() && valid() && next().owner==resource.data.owner
+     && next().rev==resource.data.rev+1 && (owner() ||
+     (uid() in resource.data.editors && next().diff(resource.data).affectedKeys().hasOnly(['sales','rev','history'])));
+   match /versions/{version} {
+    function parent(){return get(/databases/$(database)/documents/books/$(id)).data;}
+    allow read: if signed() && uid()==parent().owner;
+    allow create,update: if signed() && uid() in parent().members && (uid()==parent().owner || uid() in parent().editors)
+     && request.resource.data==parent();
+   }
+  }
+ }
+}
