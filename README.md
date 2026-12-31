@@ -1,6 +1,6 @@
 # Prexy Billing
 
-A product by [Prexy Minds Private Limited](https://prexyminds.com).
+A product by [Praximinds Private Limited](https://praximinds.com).
 
 [Open the cloud beta](https://prexy-billing.web.app/) · [Terms](https://prexy-billing.web.app/#terms) · [Privacy](https://prexy-billing.web.app/#privacy)
 
